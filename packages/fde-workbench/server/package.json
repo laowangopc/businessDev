@@ -4,12 +4,16 @@
   "version": "0.2.3-alpha.4",
   "private": true,
   "type": "module",
-  "main": "lib/index.js",
-  "types": "lib/types/index.d.ts",
+  "main": "src/router.ts",
+  "types": "src/router.ts",
   "exports": {
     ".": {
-      "types": "./lib/types/index.d.ts",
-      "default": "./lib/index.js"
+      "types": "./src/router.ts",
+      "default": "./src/router.ts"
+    },
+    "./router": {
+      "types": "./src/router.ts",
+      "default": "./src/router.ts"
     },
     "./package.json": "./package.json"
   },
@@ -17,15 +21,11 @@
     "bundle": "tsdown"
   },
   "license": "MIT",
-  "peerDependencies": {
-    "@deepseek-ai/cordis": "workspace:*"
-  },
   "dependencies": {
-    "@deepseek-ai/dsh-fde-workbench-core": "workspace:*",
-    "@deepseek-ai/dsh-fde-workbench-eval-bridge": "workspace:*",
-    "@deepseek-ai/dsh-fde-workbench-llm-intranet": "workspace:*",
-    "@deepseek-ai/dsh-fde-workbench-platform-adapters": "workspace:*",
-    "@deepseek-ai/dsh-fde-workbench-runner": "workspace:*",
-    "@deepseek-ai/dsh-host-webserver": "workspace:*"
+    "@deepseek-ai/dsh-fde-workbench-core": "*",
+    "@deepseek-ai/dsh-fde-workbench-eval-bridge": "*",
+    "@deepseek-ai/dsh-fde-workbench-llm-intranet": "*",
+    "@deepseek-ai/dsh-fde-workbench-platform-adapters": "*",
+    "@deepseek-ai/dsh-fde-workbench-runner": "*"
   }
 }

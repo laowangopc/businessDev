@@ -12,8 +12,8 @@
 
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 
-/** Console origin serving the expert catalog. */
-const API_BASE = 'http://127.0.0.1:8080'
+/** Console origin serving the expert catalog (same-origin Express API). */
+const API_BASE = ''
 
 /** One employee of `GET /api/experts`. */
 interface ExpertRow {

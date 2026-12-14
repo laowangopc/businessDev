@@ -1,0 +1,5 @@
+{
+  "name": "Agent Notes Archive",
+  "description": "Searchable bilingual archive for browsing the imported architecture decisions and bug-fix engineering notes.",
+  "requestFramePermissions": []
+}

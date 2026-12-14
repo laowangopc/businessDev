@@ -1,0 +1,35 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "paths": {
+      "@deepseek-ai/dsh-client-store": ["./src/shims/dsh-client-store.ts"],
+      "@deepseek-ai/dsh-client-ui-primitives/client": ["./src/shims/dsh-client-ui-primitives.tsx"],
+      "@deepseek-ai/dsh-fde-workbench-core": ["./packages/fde-workbench/core/src/index.ts"],
+      "@deepseek-ai/dsh-fde-workbench-eval-bridge": ["./packages/fde-workbench/eval-bridge/src/index.ts"],
+      "@deepseek-ai/dsh-fde-workbench-llm-intranet": ["./packages/fde-workbench/llm-intranet/src/index.ts"],
+      "@deepseek-ai/dsh-fde-workbench-platform-adapters": ["./packages/fde-workbench/platform-adapters/src/index.ts"],
+      "@deepseek-ai/dsh-fde-workbench-runner": ["./packages/fde-workbench/runner/src/index.ts"],
+      "@deepseek-ai/dsh-fde-workbench-server": ["./packages/fde-workbench/server/src/router.ts"]
+    }
+  },
+  "include": [
+    "src",
+    "server.ts",
+    "vite.config.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
+}
