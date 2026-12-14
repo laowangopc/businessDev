@@ -1,0 +1,239 @@
+/* Usage dashboard: metric row, trend charts, and the category share list. */
+
+.updatedAt {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.metric {
+  display: grid;
+  gap: 8px;
+  padding: 18px 20px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 14px;
+  background: var(--dsw-alias-bg-layer-1);
+  corner-shape: round;
+}
+
+.metricCaption {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.metricValue {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.metricHint {
+  color: var(--dsw-alias-label-caption);
+  font-size: 12px;
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card {
+  min-width: 0;
+  padding: 20px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 14px;
+  background: var(--dsw-alias-bg-layer-1);
+  corner-shape: round;
+}
+
+.charts + .card {
+  margin-top: 16px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cardUnit {
+  color: var(--dsw-alias-label-caption);
+  font-size: 11px;
+}
+
+.bars {
+  display: flex;
+  height: 220px;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 26px 4px 0;
+  padding: 0 4px 26px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  border-left: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.barSlot {
+  position: relative;
+  display: flex;
+  flex: 1;
+  height: 100%;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  display: block;
+  width: 100%;
+  height: var(--value);
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, var(--dsw-alias-state-business-primary), var(--dsw-static-deepseek-300));
+  transition: filter 0.15s ease;
+  corner-shape: round;
+}
+
+.barSlot:hover .bar {
+  filter: brightness(1.08);
+}
+
+.barValue {
+  position: absolute;
+  bottom: calc(var(--value) + 7px);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+}
+
+.barDay {
+  position: absolute;
+  bottom: -22px;
+  color: var(--dsw-alias-label-caption);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.line {
+  position: relative;
+  height: 220px;
+  margin-top: 26px;
+  padding: 0 0 26px;
+  border-bottom: 0.5px solid var(--dsw-alias-border-l2);
+  border-left: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.line svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.linePath {
+  fill: none;
+  stroke: var(--dsw-alias-state-business-primary);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.lineArea {
+  fill: var(--dsw-alias-state-business-primary);
+  opacity: 0.08;
+}
+
+.axis {
+  position: absolute;
+  inset: auto 0 -22px 0;
+  display: flex;
+  justify-content: space-between;
+  color: var(--dsw-alias-label-caption);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.categoryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.categoryRow {
+  min-width: 0;
+}
+
+.categoryHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 13px;
+}
+
+.categoryShare {
+  font-weight: 400;
+}
+
+.track {
+  display: block;
+  height: 8px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--dsw-alias-bg-multi-select);
+}
+
+.fill {
+  display: block;
+  width: var(--share);
+  height: 100%;
+  border-radius: inherit;
+}
+
+.tone1 {
+  background: var(--dsw-alias-state-business-primary);
+}
+
+.tone2 {
+  background: var(--dsw-static-deepseek-300);
+}
+
+.tone3 {
+  background: var(--dsw-alias-state-success-primary);
+}
+
+.tone4 {
+  background: var(--dsw-alias-state-warn-primary);
+}
+
+@media (max-width: 900px) {
+  .charts {
+    grid-template-columns: 1fr;
+  }
+
+  .categoryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .bars {
+    gap: 8px;
+  }
+}

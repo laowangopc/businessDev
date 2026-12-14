@@ -1,0 +1,23 @@
+{
+  "name": "@deepseek-ai/dsh-fde-workbench-runner",
+  "description": "Deterministic Python toolchain runner, data profiler, query-recipes generator, and _shared script drift governor",
+  "version": "0.2.3-alpha.4",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "bundle": "tsdown"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@deepseek-ai/dsh-fde-workbench-core": "workspace:*"
+  }
+}

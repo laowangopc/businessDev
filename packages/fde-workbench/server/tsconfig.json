@@ -1,0 +1,18 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/types",
+    "composite": true
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../../vendor/cordis" },
+    { "path": "../../host/webserver" },
+    { "path": "../core" },
+    { "path": "../llm-intranet" },
+    { "path": "../runner" },
+    { "path": "../platform-adapters" },
+    { "path": "../eval-bridge" }
+  ]
+}
