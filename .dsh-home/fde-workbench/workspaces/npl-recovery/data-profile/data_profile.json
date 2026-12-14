@@ -1,0 +1,64 @@
+{
+  "generatedAt": "2026-12-14T04:21:25.037Z",
+  "sourceName": "npl_asset_dw",
+  "tables": [
+    {
+      "tableName": "dws_npl_case_view",
+      "rowCount": 3,
+      "primaryKeyCandidate": "case_code",
+      "columns": [
+        {
+          "name": "case_code",
+          "nonNullCount": 3,
+          "nullRate": 0,
+          "distinctCount": 3,
+          "sampleValues": [
+            "NPL-0417",
+            "NPL-0402",
+            "NPL-0356"
+          ]
+        },
+        {
+          "name": "overdue_days",
+          "nonNullCount": 3,
+          "nullRate": 0,
+          "distinctCount": 3,
+          "sampleValues": [
+            200,
+            260,
+            95
+          ]
+        },
+        {
+          "name": "outstanding_amt",
+          "nonNullCount": 3,
+          "nullRate": 0,
+          "distinctCount": 3,
+          "sampleValues": [
+            1200,
+            1860,
+            860
+          ]
+        },
+        {
+          "name": "evidence_complete",
+          "nonNullCount": 1,
+          "nullRate": 0.6667,
+          "distinctCount": 1,
+          "sampleValues": [
+            true
+          ]
+        },
+        {
+          "name": "legal_doc",
+          "nonNullCount": 1,
+          "nullRate": 0.6667,
+          "distinctCount": 1,
+          "sampleValues": [
+            "L-88"
+          ]
+        }
+      ]
+    }
+  ]
+}

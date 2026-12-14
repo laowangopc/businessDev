@@ -144,6 +144,30 @@ export async function runSkillMultiRouteCheck(
   return runPythonScript(scriptPath, [skillsRoot, '--json'], { pythonBin: paths.pythonBin })
 }
 
+export async function runOntologyTaxonomyValidate(
+  ontologyDir: string,
+  paths = resolveToolchainPaths(),
+): Promise<ScriptExecutionResult> {
+  const scriptPath = join(paths.ontologyBuilderRoot, 'scripts', 'validate_domain_taxonomy.py')
+  return runPythonScript(scriptPath, [ontologyDir, '--json'], { pythonBin: paths.pythonBin })
+}
+
+export async function runOntologyCqClosure(
+  ontologyDir: string,
+  paths = resolveToolchainPaths(),
+): Promise<ScriptExecutionResult> {
+  const scriptPath = join(paths.ontologyBuilderRoot, 'scripts', 'verify_cq_closure.py')
+  return runPythonScript(scriptPath, [ontologyDir, '--json'], { pythonBin: paths.pythonBin })
+}
+
+export async function runSkillQuickValidate(
+  skillDir: string,
+  paths = resolveToolchainPaths(),
+): Promise<ScriptExecutionResult> {
+  const scriptPath = join(paths.skillCreatorRoot, 'scripts', 'quick_validate.py')
+  return runPythonScript(scriptPath, [skillDir, '--json'], { pythonBin: paths.pythonBin })
+}
+
 export async function runBompPreflight(
   args: string[],
   paths = resolveToolchainPaths(),
@@ -157,5 +181,13 @@ export async function runBompL3Eval(
   paths = resolveToolchainPaths(),
 ): Promise<ScriptExecutionResult> {
   const scriptPath = join(paths.bompEvaluatorRoot, 'scripts', 'run_bomp_eval.py')
+  return runPythonScript(scriptPath, args, { pythonBin: paths.pythonBin })
+}
+
+export async function runExportWorkbenchBundle(
+  args: string[],
+  paths = resolveToolchainPaths(),
+): Promise<ScriptExecutionResult> {
+  const scriptPath = join(paths.bompEvaluatorRoot, 'scripts', 'export_workbench_bundle.py')
   return runPythonScript(scriptPath, args, { pythonBin: paths.pythonBin })
 }

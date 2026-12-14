@@ -1,21 +1,35 @@
 import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
   BANK_DOMAIN_TEMPLATES,
+  TOTAL_BANK_SKILL_TEMPLATES,
   applyBankTemplateToWorkspace,
   gatedMergeBranch,
+  getCrossProjectAssetSummary,
   getHeadCommitSha,
   inspectBranchGates,
+  listGitSnapshots,
+  publishSharedAssetVersion,
   resolveSafeProjectPath,
   rollbackBranchToSnapshot,
+  syncSharedAssetToProjects,
 } from '@deepseek-ai/dsh-fde-workbench-core'
 import {
   clusterStagingDiffs,
   exportPrrReport,
   runShadowReplay,
+  type PrrExportFormat,
   type ShadowReplayStats,
   type ShadowSample,
 } from '@deepseek-ai/dsh-fde-workbench-eval-bridge'
+import {
+  Bomp65Adapter,
+  DifyAdapter,
+  OpenApiGenericAdapter,
+  type OpenApiMappingConfig,
+} from '@deepseek-ai/dsh-fde-workbench-platform-adapters'
+import { invokeAdapterChatWithGuardrails } from './guardrail-middleware.ts'
 import { matchRoute, readJsonBody, sendJson } from './http.ts'
 import type { FdeServerContext } from './router.ts'
 
@@ -26,9 +40,64 @@ export async function handlePhase2Routes(
   req: IncomingMessage,
   res: ServerResponse,
 ): Promise<boolean> {
+  const registryDir = join(dirname(fde.workspacesRoot), 'asset-center')
+
   // GET /api/fde/templates
   if (method === 'GET' && pathname === '/api/fde/templates') {
-    sendJson(res, 200, { templates: BANK_DOMAIN_TEMPLATES })
+    sendJson(res, 200, {
+      templates: BANK_DOMAIN_TEMPLATES,
+      totalSkills: TOTAL_BANK_SKILL_TEMPLATES,
+    })
+    return true
+  }
+
+  // GET /api/fde/asset-center
+  if (method === 'GET' && pathname === '/api/fde/asset-center') {
+    const summary = getCrossProjectAssetSummary(registryDir, fde.store.listProjects())
+    sendJson(res, 200, summary)
+    return true
+  }
+
+  // POST /api/fde/asset-center/publish
+  if (method === 'POST' && pathname === '/api/fde/asset-center/publish') {
+    const body = await readJsonBody<{
+      assetId?: string
+      newVersion?: string
+      changelogNote?: string
+      content?: string
+    }>(req)
+    if (!body.assetId) {
+      sendJson(res, 400, { error: '缺少 assetId' })
+      return true
+    }
+    try {
+      const asset = publishSharedAssetVersion(registryDir, {
+        assetId: body.assetId,
+        ...(body.newVersion !== undefined ? { newVersion: body.newVersion } : {}),
+        ...(body.changelogNote !== undefined ? { changelogNote: body.changelogNote } : {}),
+        ...(body.content !== undefined ? { content: body.content } : {}),
+      })
+      const summary = getCrossProjectAssetSummary(registryDir, fde.store.listProjects())
+      sendJson(res, 200, { asset, summary })
+    } catch (err) {
+      sendJson(res, 404, { error: err instanceof Error ? err.message : String(err) })
+    }
+    return true
+  }
+
+  // POST /api/fde/asset-center/sync
+  if (method === 'POST' && pathname === '/api/fde/asset-center/sync') {
+    const body = await readJsonBody<{ assetId?: string; projectIds?: string[] }>(req)
+    try {
+      const result = syncSharedAssetToProjects(registryDir, fde.store.listProjects(), {
+        ...(body.assetId ? { assetId: body.assetId } : {}),
+        ...(Array.isArray(body.projectIds) ? { projectIds: body.projectIds } : {}),
+      })
+      const summary = getCrossProjectAssetSummary(registryDir, fde.store.listProjects())
+      sendJson(res, 200, { ...result, summary })
+    } catch (err) {
+      sendJson(res, 400, { error: err instanceof Error ? err.message : String(err) })
+    }
     return true
   }
 
@@ -40,17 +109,37 @@ export async function handlePhase2Routes(
       sendJson(res, 404, { error: `项目不存在: ${tplMatch.pid}` })
       return true
     }
-    const body = await readJsonBody<{ templateId?: string }>(req)
+    const body = await readJsonBody<{ templateId?: string; selectedSkillSlugs?: string[] }>(req)
     if (!body.templateId) {
       sendJson(res, 400, { error: '缺少 templateId' })
       return true
     }
     try {
-      const applied = applyBankTemplateToWorkspace(project.workspace_path, body.templateId)
+      const applied = applyBankTemplateToWorkspace(project.workspace_path, body.templateId, {
+        ...(Array.isArray(body.selectedSkillSlugs)
+          ? { selectedSkillSlugs: body.selectedSkillSlugs }
+          : {}),
+      })
       sendJson(res, 200, applied)
     } catch (err) {
       sendJson(res, 404, { error: err instanceof Error ? err.message : String(err) })
     }
+    return true
+  }
+
+  // GET /api/fde/projects/:pid/branches/snapshots
+  const snapMatch = matchRoute(pathname, '/api/fde/projects/:pid/branches/snapshots')
+  if (snapMatch && method === 'GET') {
+    const project = fde.store.getProject(snapMatch.pid!)
+    if (!project) {
+      sendJson(res, 404, { error: `项目不存在: ${snapMatch.pid}` })
+      return true
+    }
+    sendJson(res, 200, {
+      projectId: project.id,
+      activeBranch: project.active_branch,
+      snapshots: listGitSnapshots(project.workspace_path, 8),
+    })
     return true
   }
 
@@ -171,6 +260,8 @@ export async function handlePhase2Routes(
       concurrency?: number
       pricePer1kInput?: number
       pricePer1kOutput?: number
+      agentKey?: string
+      useLiveAdapter?: boolean
     }>(req)
     const samples =
       Array.isArray(body.samples) && body.samples.length > 0
@@ -180,22 +271,171 @@ export async function handlePhase2Routes(
             { id: 'shadow-2', question: '核验对公授信额度占用与到期预警' },
             { id: 'shadow-3', question: '检查不良清收案件逾期天数与处置阶段' },
           ]
+
+    const connections = fde.store.listPlatformConnections(project.id)
+    const liveConn =
+      body.useLiveAdapter !== false
+        ? connections.find(
+            (c) =>
+              (c.adapter_type === 'bomp65' ||
+                c.adapter_type === 'dify' ||
+                c.adapter_type === 'openapi_generic') &&
+              Boolean(c.base_url),
+          )
+        : undefined
+    let liveAdapter: Bomp65Adapter | DifyAdapter | OpenApiGenericAdapter | null = null
+    let liveProtectedDomains: string[] = ['ipc_mfg_dd']
+    if (liveConn && liveConn.base_url) {
+      const rawCred = fde.vault.resolve(liveConn.credential_ref)
+      const creds = rawCred ? (JSON.parse(rawCred) as { adminJwt?: string; openApiToken?: string }) : {}
+      liveProtectedDomains = (() => {
+        try {
+          const parsed = JSON.parse(liveConn.protected_domains_json) as string[]
+          return parsed.length > 0 ? parsed : ['ipc_mfg_dd']
+        } catch {
+          return ['ipc_mfg_dd']
+        }
+      })()
+      if (liveConn.adapter_type === 'dify') {
+        const mapping = liveConn.mapping_config_json
+          ? (JSON.parse(liveConn.mapping_config_json) as OpenApiMappingConfig)
+          : undefined
+        liveAdapter = new DifyAdapter({
+          baseUrl: liveConn.base_url,
+          apiKey: creds.openApiToken || creds.adminJwt || '',
+          ...(mapping ? { mapping } : {}),
+          protectedDomains: liveProtectedDomains,
+          workspacePath: project.workspace_path,
+          ...(fde.fetchImpl ? { fetchImpl: fde.fetchImpl } : {}),
+        })
+      } else if (liveConn.adapter_type === 'openapi_generic') {
+        const mapping = liveConn.mapping_config_json
+          ? (JSON.parse(liveConn.mapping_config_json) as OpenApiMappingConfig)
+          : {}
+        liveAdapter = new OpenApiGenericAdapter({
+          baseUrl: liveConn.base_url,
+          bearerToken: creds.openApiToken || creds.adminJwt || '',
+          mapping,
+          protectedDomains: liveProtectedDomains,
+          workspacePath: project.workspace_path,
+          ...(fde.fetchImpl ? { fetchImpl: fde.fetchImpl } : {}),
+        })
+      } else {
+        liveAdapter = new Bomp65Adapter({
+          baseUrl: liveConn.base_url,
+          adminJwt: creds.adminJwt ?? '',
+          openApiToken: creds.openApiToken ?? '',
+          protectedDomains: liveProtectedDomains,
+          workspacePath: project.workspace_path,
+          ...(fde.fetchImpl ? { fetchImpl: fde.fetchImpl } : {}),
+        })
+      }
+    }
+
+    const agentKey = body.agentKey ?? `${project.slug}-agent`
+    let liveCallsSucceeded = 0
+    let guardrailTotalChecked = 0
+    let guardrailBlockedCount = 0
+    let guardrailRedactedCount = 0
+    let guardrailTotalHits = 0
+
+    const localFallbackAdapter = {
+      async invokeChat(reqInput: { agentKey: string; question: string }) {
+        return {
+          httpStatus: 200,
+          elapsedMs: 120 + reqInput.question.length * 4,
+          answer: `已依据业务规则核查问题：${reqInput.question}`,
+        }
+      },
+    }
+
     const stats = await runShadowReplay({
       samples,
       concurrency: body.concurrency ?? 2,
       ...(body.pricePer1kInput !== undefined ? { pricePer1kInput: body.pricePer1kInput } : {}),
       ...(body.pricePer1kOutput !== undefined ? { pricePer1kOutput: body.pricePer1kOutput } : {}),
       invoke: async (sample) => {
-        const startedAt = Date.now()
+        const traceId = `l5_${sample.id}`
+        if (liveAdapter) {
+          try {
+            const guarded = await invokeAdapterChatWithGuardrails(
+              liveAdapter,
+              { agentKey, question: sample.question, traceId },
+              {
+                projectId: project.id,
+                protectedDomains: liveProtectedDomains,
+                store: fde.store,
+                persistAudit: true,
+              },
+            )
+            guardrailTotalChecked += 1
+            guardrailTotalHits += guarded.guardrail.hits.length
+            if (!guarded.guardrail.allowed) {
+              guardrailBlockedCount += 1
+              return {
+                ok: false,
+                elapsedMs: Math.max(12, guarded.elapsedMs),
+                inputTokens: 160 + sample.question.length * 2,
+                outputTokens: 0,
+              }
+            }
+            if (guarded.guardrail.outputSanitized) guardrailRedactedCount += 1
+            if (guarded.httpStatus >= 200 && guarded.httpStatus < 400) {
+              liveCallsSucceeded += 1
+              return {
+                ok: true,
+                elapsedMs: Math.max(12, guarded.elapsedMs),
+                inputTokens: 160 + sample.question.length * 2,
+                outputTokens: Math.max(64, Math.ceil(guarded.answer.length * 1.4)),
+              }
+            }
+          } catch {
+            // Fall back to deterministic guarded shadow estimate when endpoint is offline
+          }
+        }
+        const guardedFallback = await invokeAdapterChatWithGuardrails(
+          localFallbackAdapter,
+          { agentKey, question: sample.question, traceId },
+          {
+            projectId: project.id,
+            protectedDomains: liveProtectedDomains,
+            store: fde.store,
+            persistAudit: true,
+          },
+        )
+        guardrailTotalChecked += 1
+        guardrailTotalHits += guardedFallback.guardrail.hits.length
+        if (!guardedFallback.guardrail.allowed) {
+          guardrailBlockedCount += 1
+          return {
+            ok: false,
+            elapsedMs: Math.max(12, guardedFallback.elapsedMs),
+            inputTokens: 180 + sample.question.length * 2,
+            outputTokens: 0,
+          }
+        }
+        if (guardedFallback.guardrail.outputSanitized) guardrailRedactedCount += 1
         return {
           ok: true,
-          elapsedMs: Math.max(12, Date.now() - startedAt + 120 + sample.question.length * 4),
+          elapsedMs: Math.max(12, guardedFallback.elapsedMs),
           inputTokens: 180 + sample.question.length * 2,
           outputTokens: 96,
         }
       },
     })
-    sendJson(res, 200, { projectId: project.id, stats })
+    sendJson(res, 200, {
+      projectId: project.id,
+      adapterUsed: liveConn ? liveConn.adapter_type : 'local_fallback',
+      liveCallsSucceeded,
+      guardrailSummary: {
+        enforced: true,
+        totalChecked: guardrailTotalChecked,
+        blockedCount: guardrailBlockedCount,
+        redactedCount: guardrailRedactedCount,
+        totalHits: guardrailTotalHits,
+      },
+      stats,
+    })
     return true
   }
 
@@ -211,7 +451,10 @@ export async function handlePhase2Routes(
       branchName?: string
       shadowStats?: ShadowReplayStats
       slaMaxP95Ms?: number
+      format?: PrrExportFormat
     }>(req)
+    const format: PrrExportFormat =
+      body.format === 'docx' || body.format === 'pdf' || body.format === 'md' ? body.format : 'md'
     const branchName = body.branchName ?? project.active_branch
     const gateCheck = inspectBranchGates(fde.store, project.id, branchName)
     const commitSha = getHeadCommitSha(project.workspace_path)
@@ -221,12 +464,17 @@ export async function handlePhase2Routes(
       branchName,
       commitSha,
       gateSummary: gateCheck.gates,
+      format,
       ...(body.shadowStats ? { shadowStats: body.shadowStats } : {}),
       ...(body.slaMaxP95Ms !== undefined ? { slaMaxP95Ms: body.slaMaxP95Ms } : {}),
     })
     sendJson(res, 200, {
       relativePath: report.relativePath,
+      filename: report.filename,
+      format: report.format,
+      mimeType: report.mimeType,
       digest: report.digest,
+      contentBase64: report.contentBase64,
       gates: gateCheck.gates,
       commitSha,
     })

@@ -1,0 +1,136 @@
+{
+  "domainId": "retail_crm_dw",
+  "name": "零售客户关系管理 (Retail CRM)",
+  "protectedCoreDomains": [
+    "ipc_mfg_dd",
+    "客户身份主档",
+    "账户核心台账",
+    "营销联系授权"
+  ],
+  "wideTables": [
+    {
+      "tableName": "dws_retail_cust_aum_daily",
+      "layer": "DWS",
+      "primaryKey": [
+        "ecif_cust_id",
+        "dt"
+      ],
+      "partitionKey": "dt",
+      "freshnessSla": "T+1 07:30",
+      "piiColumns": [
+        "id_no_hash",
+        "mobile_masked"
+      ],
+      "columns": [
+        "ecif_cust_id",
+        "cust_tier",
+        "aum_total",
+        "aum_net_excl_pledge",
+        "deposit_bal",
+        "wealth_bal",
+        "rm_emp_id",
+        "dt"
+      ]
+    },
+    {
+      "tableName": "dws_retail_touchpoint_30d",
+      "layer": "DWS",
+      "primaryKey": [
+        "ecif_cust_id",
+        "channel_code",
+        "dt"
+      ],
+      "partitionKey": "dt",
+      "freshnessSla": "T+1 08:00",
+      "piiColumns": [
+        "mobile_masked"
+      ],
+      "columns": [
+        "ecif_cust_id",
+        "channel_code",
+        "contact_consent_flag",
+        "last_contact_dt",
+        "txn_cnt_30d",
+        "churn_risk_score",
+        "dt"
+      ]
+    }
+  ],
+  "objectTypes": [
+    {
+      "id": "客户关系视图",
+      "properties": [
+        {
+          "name": "ecif_cust_id",
+          "materialized": true
+        },
+        {
+          "name": "cust_tier",
+          "materialized": true
+        },
+        {
+          "name": "aum_net_excl_pledge",
+          "materialized": true
+        },
+        {
+          "name": "rm_emp_id",
+          "materialized": true
+        },
+        {
+          "name": "dt",
+          "materialized": true
+        }
+      ]
+    },
+    {
+      "id": "客户跟进任务",
+      "properties": [
+        {
+          "name": "task_id",
+          "materialized": true
+        },
+        {
+          "name": "ecif_cust_id",
+          "materialized": true
+        },
+        {
+          "name": "channel_code",
+          "materialized": true
+        },
+        {
+          "name": "due_at",
+          "materialized": true
+        },
+        {
+          "name": "status",
+          "materialized": true
+        }
+      ]
+    },
+    {
+      "id": "财富持仓快照",
+      "properties": [
+        {
+          "name": "ecif_cust_id",
+          "materialized": true
+        },
+        {
+          "name": "product_code",
+          "materialized": true
+        },
+        {
+          "name": "risk_level",
+          "materialized": true
+        },
+        {
+          "name": "holding_amt",
+          "materialized": true
+        },
+        {
+          "name": "maturity_dt",
+          "materialized": true
+        }
+      ]
+    }
+  ]
+}

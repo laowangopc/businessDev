@@ -1,0 +1,26 @@
+version: "1.0"
+rules: []
+# candidate-backtest: fix/diff-fetch_error-mxn5gz3r
+tacit_rule:
+  id: TR-CRM-012
+  cluster: fetch_error
+  condition:
+    order_count_30d: ">= 3"
+    avg_order_value: ">= 300" # updated from 200 -> 300
+  fallback_action: default_policy + newbie_guide
+# candidate-backtest: fix/diff-fetch_error-mxn5iexx
+tacit_rule:
+  id: TR-CRM-012
+  cluster: fetch_error
+  condition:
+    order_count_30d: ">= 3"
+    avg_order_value: ">= 300" # updated from 200 -> 300
+  fallback_action: default_policy + newbie_guide
+# candidate-backtest: fix/diff-fetch_error-mxn5ndep
+tacit_rule:
+  id: TR-CRM-012
+  cluster: fetch_error
+  condition:
+    order_count_30d: ">= 3"
+    avg_order_value: ">= 300" # updated from 200 -> 300
+  fallback_action: default_policy + newbie_guide

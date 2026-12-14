@@ -1,0 +1,18 @@
+agent: retail_crm-main
+name: "零售客户关系管理 (Retail CRM)主智能体"
+complianceDomain: account
+routingPolicy: "客群分析与归因路由至分析类技能；所有触达与推荐先经 consent-guard 与 wealth-suitability 红线校验，绝不自动外发营销消息。"
+skills:
+  - segment-review
+  - followup-plan
+  - aum-attribution
+  - churn-warning
+  - wealth-suitability
+  - product-holding-audit
+  - mortgage-retention
+  - payroll-activity-check
+  - private-bank-briefing
+  - consent-guard
+guardrails:
+  businessLanguageOnly: true
+  haltOnForbidden: true

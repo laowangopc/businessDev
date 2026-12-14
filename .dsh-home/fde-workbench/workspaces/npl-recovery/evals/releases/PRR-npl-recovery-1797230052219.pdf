@@ -1,0 +1,119 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Length 1225 >>
+stream
+0.09 0.30 0.85 rg
+48 806 500 3 re f
+0 0 0 rg
+BT
+/F2 16 Tf
+48 780 Td
+(Production Readiness Review \(PRR\) - npl-recovery) Tj
+ET
+BT
+/F1 10 Tf
+48 758 Td
+(Branch: main   |   Commit: 5d7d378) Tj
+ET
+BT
+/F1 10 Tf
+48 743 Td
+(Generated At: 2026-12-14T06:34:12.220Z) Tj
+ET
+BT
+/F1 9 Tf
+48 728 Td
+(SHA-256 Digest: 95c4f1fc9ba7e6b6ebe99e71091944a66abefd28983196a13bf9a4074750509f) Tj
+ET
+BT
+/F2 10 Tf
+48 713 Td
+(Approval Gate: PENDING_HUMAN_APPROVAL \(Objective Engineering Evidence\)) Tj
+ET
+BT
+/F2 13 Tf
+48 691 Td
+(1. L0-L4 Engineering Gate Matrix) Tj
+ET
+BT
+/F1 10 Tf
+48 673 Td
+(   - L0         : fail) Tj
+ET
+BT
+/F1 10 Tf
+48 659 Td
+(   - L1         : missing) Tj
+ET
+BT
+/F1 10 Tf
+48 645 Td
+(   - L2         : missing) Tj
+ET
+BT
+/F1 10 Tf
+48 631 Td
+(   - L3         : missing) Tj
+ET
+BT
+/F1 10 Tf
+48 617 Td
+(   - L4_SYNC    : missing) Tj
+ET
+BT
+/F2 13 Tf
+48 593 Td
+(2. L5 Shadow Traffic Replay & SLA Cost Audit) Tj
+ET
+BT
+/F1 10 Tf
+48 575 Td
+(   - L5 Shadow replay not yet executed.) Tj
+ET
+BT
+/F2 13 Tf
+48 555 Td
+(3. Human Release Sign-Off) Tj
+ET
+BT
+/F1 10 Tf
+48 537 Td
+(   Business Owner: ___________________________   Date: ____________) Tj
+ET
+BT
+/F1 10 Tf
+48 519 Td
+(   Security / Ops: ___________________________   Date: ____________) Tj
+ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000327 00000 n 
+0000000402 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1679
+%%EOF

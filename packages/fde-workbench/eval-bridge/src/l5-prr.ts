@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { buildPrrDocxBuffer, buildPrrPdfBuffer } from './prr-document.ts'
 
 export interface ShadowSample {
   id: string
@@ -107,6 +108,8 @@ export async function runShadowReplay(input: ShadowReplayInput): Promise<ShadowR
   }
 }
 
+export type PrrExportFormat = 'md' | 'docx' | 'pdf'
+
 export interface PrrReportInput {
   projectSlug: string
   projectName: string
@@ -115,16 +118,29 @@ export interface PrrReportInput {
   gateSummary: Record<string, string>
   shadowStats?: ShadowReplayStats | null
   slaMaxP95Ms?: number
+  format?: PrrExportFormat
+}
+
+export interface PrrExportResult {
+  relativePath: string
+  absolutePath: string
+  filename: string
+  format: PrrExportFormat
+  mimeType: string
+  digest: string
+  content: string
+  contentBase64: string
 }
 
 /**
- * Export Production Readiness Review (PRR) Markdown report with SHA-256 digest
+ * Export Production Readiness Review (PRR) report (.md / .docx / .pdf) with SHA-256 digest
  * into evals/releases/. Export does NOT equal production approval.
  */
 export function exportPrrReport(
   workspacePath: string,
   input: PrrReportInput,
-): { relativePath: string; absolutePath: string; digest: string; content: string } {
+): PrrExportResult {
+  const format: PrrExportFormat = input.format ?? 'md'
   const slaLimit = input.slaMaxP95Ms ?? 25000
   const s = input.shadowStats
   const slaPass = s && s.p95Ms !== null ? s.p95Ms <= slaLimit && s.failureRate <= 0.02 : false
@@ -163,17 +179,41 @@ export function exportPrrReport(
   ]
 
   const content = lines.join('\n')
-  const digest = createHash('sha256').update(content, 'utf8').digest('hex')
+  const baseDigest = createHash('sha256').update(content, 'utf8').digest('hex')
   const releasesDir = join(workspacePath, 'evals', 'releases')
   mkdirSync(releasesDir, { recursive: true })
-  const filename = `PRR-${input.projectSlug}-${Date.now()}.md`
+
+  const stamp = Date.now()
+  let buffer: Buffer
+  let mimeType: string
+  let filename: string
+
+  if (format === 'docx') {
+    buffer = buildPrrDocxBuffer(input, baseDigest)
+    mimeType = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    filename = `PRR-${input.projectSlug}-${stamp}.docx`
+  } else if (format === 'pdf') {
+    buffer = buildPrrPdfBuffer(input, baseDigest)
+    mimeType = 'application/pdf'
+    filename = `PRR-${input.projectSlug}-${stamp}.pdf`
+  } else {
+    buffer = Buffer.from(content, 'utf8')
+    mimeType = 'text/markdown;charset=utf-8'
+    filename = `PRR-${input.projectSlug}-${stamp}.md`
+  }
+
+  const digest = createHash('sha256').update(buffer).digest('hex')
   const absolutePath = join(releasesDir, filename)
-  writeFileSync(absolutePath, content, 'utf8')
+  writeFileSync(absolutePath, buffer)
 
   return {
     relativePath: relative(workspacePath, absolutePath).replace(/\\/g, '/'),
     absolutePath,
+    filename,
+    format,
+    mimeType,
     digest,
     content,
+    contentBase64: buffer.toString('base64'),
   }
 }

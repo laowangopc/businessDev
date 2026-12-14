@@ -48,11 +48,21 @@ export function listGitBranches(workspacePath: string): GitBranchInfo[] {
     })
 }
 
-export function createGitBranch(workspacePath: string, branchName: string, baseBranch?: string): GitBranchInfo {
-  ensureGitRepo(workspacePath)
-  if (!/^[a-zA-Z0-9._/-]{1,80}$/.test(branchName) || branchName.includes('..')) {
+function assertValidBranchName(branchName: string): void {
+  if (
+    !branchName ||
+    branchName.startsWith('-') ||
+    !/^[a-zA-Z0-9._/-]{1,80}$/.test(branchName) ||
+    branchName.includes('..')
+  ) {
     throw new Error(`非法分支名: ${branchName}`)
   }
+}
+
+export function createGitBranch(workspacePath: string, branchName: string, baseBranch?: string): GitBranchInfo {
+  ensureGitRepo(workspacePath)
+  assertValidBranchName(branchName)
+  if (baseBranch) assertValidBranchName(baseBranch)
   const args = baseBranch ? ['checkout', '-b', branchName, baseBranch] : ['checkout', '-b', branchName]
   runGit(workspacePath, args)
   const commitSha = runGit(workspacePath, ['rev-parse', '--short', 'HEAD'])
@@ -61,6 +71,7 @@ export function createGitBranch(workspacePath: string, branchName: string, baseB
 
 export function checkoutGitBranch(workspacePath: string, branchName: string): GitBranchInfo {
   ensureGitRepo(workspacePath)
+  assertValidBranchName(branchName)
   runGit(workspacePath, ['checkout', branchName])
   const commitSha = runGit(workspacePath, ['rev-parse', '--short', 'HEAD'])
   return { name: branchName, current: true, commitSha }
@@ -72,8 +83,28 @@ export function mergeGitBranch(
   targetBranch = 'main',
 ): { merged: boolean; targetBranch: string; commitSha: string } {
   ensureGitRepo(workspacePath)
+  assertValidBranchName(sourceBranch)
+  assertValidBranchName(targetBranch)
   runGit(workspacePath, ['checkout', targetBranch])
   runGit(workspacePath, ['merge', '--no-ff', sourceBranch, '-m', `merge: ${sourceBranch} into ${targetBranch}`])
   const commitSha = runGit(workspacePath, ['rev-parse', '--short', 'HEAD'])
   return { merged: true, targetBranch, commitSha }
 }
+
+export function commitWorkspaceChanges(
+  workspacePath: string,
+  message: string,
+): { committed: boolean; commitSha: string; branch: string } {
+  ensureGitRepo(workspacePath)
+  const status = runGit(workspacePath, ['status', '--porcelain'])
+  const branch = runGit(workspacePath, ['rev-parse', '--abbrev-ref', 'HEAD'])
+  if (!status) {
+    const commitSha = runGit(workspacePath, ['rev-parse', '--short', 'HEAD'])
+    return { committed: false, commitSha, branch }
+  }
+  runGit(workspacePath, ['add', '.'])
+  runGit(workspacePath, ['commit', '-m', message])
+  const commitSha = runGit(workspacePath, ['rev-parse', '--short', 'HEAD'])
+  return { committed: true, commitSha, branch }
+}
+

@@ -1,21 +1,31 @@
 /* Personal apps: the personal-list tabs and the employee card grid. */
 
 .tabs {
-  display: flex;
-  gap: 6px;
-  margin-top: 30px;
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 26px;
+  padding: 3px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 10px;
+  background: rgba(241, 245, 249, 0.88);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .tab {
-  padding: 8px 16px;
+  padding: 7px 16px;
   border: 0;
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--dsw-alias-label-tertiary);
   background: transparent;
   font: inherit;
   font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
   corner-shape: round;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tab:hover {
@@ -23,12 +33,17 @@
 }
 
 .tabActive {
-  color: var(--dsw-alias-label-primary-foreground);
-  background: var(--dsw-alias-label-primary);
+  color: #1d4ed8;
+  background: #ffffff;
+  font-weight: 600;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.08),
+    0 2px 6px rgba(15, 23, 42, 0.05);
 }
 
 .tabActive:hover {
-  color: var(--dsw-alias-label-primary-foreground);
+  color: #1d4ed8;
+  background: #ffffff;
 }
 
 .grid {
@@ -42,16 +57,26 @@
   position: relative;
   min-width: 0;
   padding: 18px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-radius: 12px;
-  background: var(--dsw-alias-bg-layer-1);
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 20px -14px rgba(15, 23, 42, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
   corner-shape: round;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  transition:
+    border-color 180ms ease,
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card:hover {
-  border-color: var(--dsw-alias-state-business-primary);
-  box-shadow: 0 7px 18px var(--dsw-alias-bg-skeleton);
+  border-color: rgba(37, 99, 235, 0.28);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.05),
+    0 16px 32px -16px rgba(37, 99, 235, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
   transform: translateY(-2px);
 }
 
@@ -64,6 +89,15 @@
   background: transparent;
   cursor: pointer;
   line-height: 1;
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.favorite:hover {
+  transform: scale(1.14);
+}
+
+.favorite:active {
+  transform: scale(0.92);
 }
 
 .cardHead {
@@ -81,7 +115,10 @@
   place-items: center;
   border-radius: 12px;
   color: var(--dsw-alias-label-primary-foreground);
-  background: linear-gradient(135deg, var(--dsw-static-deepseek-400), var(--dsw-static-deepseek-500));
+  background: linear-gradient(145deg, #3b82f6 0%, #2563eb 100%);
+  box-shadow:
+    0 2px 6px rgba(37, 99, 235, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
   font-size: 15px;
   font-weight: 600;
   corner-shape: round;

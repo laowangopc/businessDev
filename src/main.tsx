@@ -1,8 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '../packages/fde-workbench/client/src/client/fde-studio-tw.css'
-import '../packages/fde-workbench/client/src/client/fde-shell-theme.css'
 import './shell.css'
+import '../packages/fde-workbench/client/src/client/fde-shell-theme.css'
 import { App } from './App.tsx'
 
 const container = document.getElementById('root')

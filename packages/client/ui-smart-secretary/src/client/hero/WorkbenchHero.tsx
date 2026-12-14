@@ -40,7 +40,10 @@ export type WorkbenchHeroProps =
   PropsRuntime<'conversation.hero.frame'>
   & InjectFace<PanelFace>
   & PropsLocale<typeof NS>
-  & { children?: ReactNode }
+  & {
+    children?: ReactNode
+    onQuickPrompt?: (prompt: string) => void
+  }
 
 /**
  * Render the workbench, or the digital employee's greeting while the current
@@ -49,7 +52,7 @@ export type WorkbenchHeroProps =
  * @returns the Hero content element.
  */
 export function WorkbenchHero(props: WorkbenchHeroProps): ReactNode {
-  const { t, hero, children } = props
+  const { t, hero, children, onQuickPrompt } = props
   const greeting = usePlainHero(undefined)
 
   if (!hero) return children
@@ -82,20 +85,37 @@ export function WorkbenchHero(props: WorkbenchHeroProps): ReactNode {
           title={t('hero.schedule.title')}
           subtitle={t('hero.schedule.subtitle')}
         >
-          {SCHEDULE.map(entry => (
-            <li key={entry.title} className={css.row}>
-              <span className={css.scheduleMark} aria-hidden="true">
-                <IconCheckOutlineRegular size={13} />
-              </span>
-              <span className={css.rowText}>
-                <b className={css.rowTitle}>{entry.title}</b>
-                <small className={css.rowNote}>{entry.detail}</small>
-              </span>
-              <em className={css.rowAction}>
-                {t(entry.arranged ? 'hero.schedule.arranged' : 'hero.schedule.pending')}
-              </em>
-            </li>
-          ))}
+          {SCHEDULE.map(entry => {
+            const content = (
+              <>
+                <span className={css.scheduleMark} aria-hidden="true">
+                  <IconCheckOutlineRegular size={13} />
+                </span>
+                <span className={css.rowText}>
+                  <b className={css.rowTitle}>{entry.title}</b>
+                  <small className={css.rowNote}>{entry.detail}</small>
+                </span>
+                <em className={css.rowAction}>
+                  {t(entry.arranged ? 'hero.schedule.arranged' : 'hero.schedule.pending')}
+                </em>
+              </>
+            )
+            return (
+              <li key={entry.title} className={css.rowItem}>
+                {onQuickPrompt ? (
+                  <button
+                    type="button"
+                    className={css.rowBtn}
+                    onClick={() => onQuickPrompt(`请帮我梳理「${entry.title}」（${entry.detail}）的议程准备清单与关键风险点`)}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div className={css.row}>{content}</div>
+                )}
+              </li>
+            )
+          })}
         </Card>
 
         <Card
@@ -104,18 +124,35 @@ export function WorkbenchHero(props: WorkbenchHeroProps): ReactNode {
           title={t('hero.alerts.title')}
           subtitle={t('hero.alerts.subtitle')}
         >
-          {RISK_ALERTS.map(alert => (
-            <li key={alert.title} className={css.row}>
-              <span className={clsx(css.levelTag, LEVEL_CLASSES[alert.level])}>
-                {t(LEVEL_KEYS[alert.level])}
-              </span>
-              <span className={css.rowText}>
-                <b className={css.rowTitle}>{alert.title}</b>
-                <small className={css.rowNote}>{alert.subject}</small>
-              </span>
-              <em className={css.rowAction}>{alert.raisedAt}</em>
-            </li>
-          ))}
+          {RISK_ALERTS.map(alert => {
+            const content = (
+              <>
+                <span className={clsx(css.levelTag, LEVEL_CLASSES[alert.level])}>
+                  {t(LEVEL_KEYS[alert.level])}
+                </span>
+                <span className={css.rowText}>
+                  <b className={css.rowTitle}>{alert.title}</b>
+                  <small className={css.rowNote}>{alert.subject}</small>
+                </span>
+                <em className={css.rowAction}>{alert.raisedAt}</em>
+              </>
+            )
+            return (
+              <li key={alert.title} className={css.rowItem}>
+                {onQuickPrompt ? (
+                  <button
+                    type="button"
+                    className={css.rowBtn}
+                    onClick={() => onQuickPrompt(`请优先研判风险预警「${alert.title}」（对象：${alert.subject}），并生成核查与处置建议`)}
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div className={css.row}>{content}</div>
+                )}
+              </li>
+            )
+          })}
         </Card>
       </div>
       </div>

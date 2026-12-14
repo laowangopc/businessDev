@@ -11,8 +11,20 @@ export function resolveWorkbenchMode(env: NodeJS.ProcessEnv = process.env): Work
 export const LlmRoleSchema = z.enum(['reasoning', 'fast_tool', 'embedding'])
 export type LlmRole = z.infer<typeof LlmRoleSchema>
 
-export const LlmProviderSchema = z.enum(['deepseek', 'openai_compat'])
+export const LlmProviderSchema = z.enum(['deepseek', 'openai_compat', 'vllm', 'ollama', 'qwen'])
 export type LlmProvider = z.infer<typeof LlmProviderSchema>
+
+export const ProjectLifecycleStatusSchema = z.enum([
+  'draft',
+  'building',
+  'staging',
+  'released',
+  'archived',
+])
+export type ProjectLifecycleStatus = z.infer<typeof ProjectLifecycleStatusSchema>
+
+export const ProjectRiskLevelSchema = z.enum(['low', 'medium', 'high', 'critical'])
+export type ProjectRiskLevel = z.infer<typeof ProjectRiskLevelSchema>
 
 export const LlmCapabilitiesSchema = z.object({
   reachable: z.boolean(),
@@ -43,6 +55,9 @@ export interface FdeProjectRecord {
   workspace_path: string
   active_branch: string
   workbench_eval_project_id: string | null
+  status?: ProjectLifecycleStatus
+  risk_level?: ProjectRiskLevel
+  remarks?: string | null
   created_at: string
   updated_at: string
 }
@@ -104,13 +119,68 @@ export interface FdeStagingDiffRecord {
   created_at: string
 }
 
+export interface FdeRuntimeTraceRecord {
+  id: string
+  trace_id: string
+  span_id: string
+  parent_span_id: string | null
+  project_id: string
+  name: string
+  service_name: string
+  status: 'ok' | 'error'
+  start_time_ms: number
+  duration_ms: number
+  attributes_json: string
+  created_at: string
+}
+
+export interface FdeGuardrailEventRecord {
+  id: string
+  project_id: string
+  trace_id: string | null
+  stage: 'input' | 'tool' | 'output'
+  rule_code: string
+  action: 'blocked' | 'redacted' | 'allow'
+  redacted_summary: string
+  duration_ms: number
+  created_at: string
+}
+
+export interface FdePassKRunRecord {
+  id: string
+  project_id: string
+  batch_id: string
+  k: number
+  total_cases: number
+  pass_at_k_pct: number
+  pass_pow_k_pct: number
+  threshold_pct: number
+  meets_threshold: number
+  unstable_cases_json: string
+  summary_json: string
+  created_at: string
+}
+
 export const CreateProjectInputSchema = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-_]{1,63}$/, 'slug 仅允许小写字母、数字、短横线与下划线'),
   name: z.string().min(1).max(120),
   workspaceRoot: z.string().min(1).optional(),
   workbenchEvalProjectId: z.string().min(1).optional(),
+  status: ProjectLifecycleStatusSchema.optional(),
+  riskLevel: ProjectRiskLevelSchema.optional(),
+  remarks: z.string().max(600).optional(),
 })
 export type CreateProjectInput = z.infer<typeof CreateProjectInputSchema>
+
+export const UpdateProjectInputSchema = z.object({
+  name: z.string().min(1).max(120).optional(),
+  activeBranch: z.string().min(1).max(80).optional(),
+  workbenchEvalProjectId: z.string().max(120).nullable().optional(),
+  status: ProjectLifecycleStatusSchema.optional(),
+  riskLevel: ProjectRiskLevelSchema.optional(),
+  remarks: z.string().max(600).nullable().optional(),
+})
+export type UpdateProjectInput = z.infer<typeof UpdateProjectInputSchema>
 
 export const CreateLlmProfileInputSchema = z.object({
   name: z.string().min(1).max(120),
@@ -121,3 +191,13 @@ export const CreateLlmProfileInputSchema = z.object({
   apiKey: z.string().default(''),
 })
 export type CreateLlmProfileInput = z.infer<typeof CreateLlmProfileInputSchema>
+
+export const UpdateLlmProfileInputSchema = z.object({
+  name: z.string().min(1).max(120).optional(),
+  role: LlmRoleSchema.optional(),
+  provider: LlmProviderSchema.optional(),
+  baseUrl: z.string().url().optional(),
+  modelName: z.string().min(1).optional(),
+  apiKey: z.string().optional(),
+})
+export type UpdateLlmProfileInput = z.infer<typeof UpdateLlmProfileInputSchema>

@@ -1,0 +1,33 @@
+# FDE Enterprise Agent Workbench — Out-of-Tree DSH Cordis Overlay Patch
+#
+# Upgrade-safe mounting strategy (Section 11.2 of fde.md v3.1):
+# Mount FDE Workbench onto ANY compatible DeepSeek Harness (DSH) installation
+# WITHOUT modifying upstream `packages/bundle/web-app/cordis.patch.yml` or `package.json`:
+#
+#   dsh --profile web --patch ./fde-workbench.patch.yml
+#
+# Environment variables:
+#   DSH_WORKBENCH_MODE = fde | secretary | dual   (default: dual)
+#   FDE_DATA_DIR       = /var/lib/fde-workbench   (recommended external data volume outside DSH install dir)
+#   FDE_MCP_CONFIG_PATH = /path/to/mcp-servers.json (optional standard MCP JSON config)
+#   DSH_PRODUCT_ANALYTICS_OTLP_URL = http://127.0.0.1:3080/api/fde/otel/v1/traces
+
+- insert:
+    # Host-side FDE Control Plane (/api/fde/*)
+    # Minimal hard Cordis dependency: ONLY ['webServer'].
+    # All optional DSH services (sessionController, mcpManager, messageFeedback) are
+    # dynamically weak-probed at runtime inside dsh-bridge with graceful degradation.
+    - id: fde-workbench-server
+      name: '@deepseek-ai/dsh-fde-workbench-server'
+      inject: [webServer]
+      disabled: !!js (process.env.DSH_WORKBENCH_MODE ?? 'dual').toLowerCase() === 'secretary'
+
+    # Browser-side FDE Studio panels (6 engineering views, 0 external CDN)
+    # Minimal hard Cordis dependencies: ONLY ['slots', 'layout', 'locale'].
+    - id: fde-workbench-client
+      name: '@deepseek-ai/dsh-fde-workbench-client'
+      disabled: !!js (process.env.DSH_WORKBENCH_MODE ?? 'dual').toLowerCase() === 'secretary'
+
+# Optionally hide Smart Secretary consumer panels when running in dedicated FDE mode
+- id: ui-smart-secretary
+  disabled: !!js (process.env.DSH_WORKBENCH_MODE ?? 'dual').toLowerCase() === 'fde'

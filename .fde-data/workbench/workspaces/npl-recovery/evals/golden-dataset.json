@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "cases": [
+    {
+      "id": "reg_trace_mxn73sz8_rea",
+      "title": "关键轨迹回归：guardrails.output.sanitize",
+      "question": "复现运行轨迹 trace-mxn4quhm（fde-live-probe / guardrails.output.sanitize），核查数据口径与异常兜底表现",
+      "expectedBehavior": "全链路工具取数、业务规则校验与脱敏回复须稳定通过且耗时可控",
+      "category": "trace_regression",
+      "sourceTraceId": "trace-mxn4quhm",
+      "sourceSpanName": "guardrails.output.sanitize",
+      "serviceName": "fde-live-probe",
+      "hasError": false,
+      "durationMs": 295,
+      "createdAt": "2026-12-14T11:34:44.084Z"
+    }
+  ]
+}

@@ -79,6 +79,31 @@ export function gatedMergeBranch(
   }
 }
 
+export interface GitSnapshotItem {
+  sha: string
+  shortSha: string
+  message: string
+  date: string
+}
+
+export function listGitSnapshots(workspacePath: string, limit = 8): GitSnapshotItem[] {
+  ensureGitRepo(workspacePath)
+  const cap = Math.max(1, Math.min(20, limit))
+  const raw = execFileSync(
+    'git',
+    ['log', `-n`, String(cap), '--format=%H%x1f%h%x1f%s%x1f%ci'],
+    { cwd: workspacePath, encoding: 'utf8', windowsHide: true },
+  )
+  return raw
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [sha = '', shortSha = '', message = '', date = ''] = line.split('\x1f')
+      return { sha, shortSha, message, date }
+    })
+}
+
 /**
  * Safe rollback: creates a new revert/snapshot commit instead of destructive git reset --hard.
  */
@@ -89,6 +114,9 @@ export function rollbackBranchToSnapshot(
 ): { rolledBack: boolean; targetBranch: string; commitSha: string; restoredFrom: string } {
   if (!/^[0-9a-fA-F]{6,40}$/.test(snapshotSha)) {
     throw new Error(`非法的快照 Commit SHA: ${snapshotSha}`)
+  }
+  if (!targetBranch || targetBranch.startsWith('-') || targetBranch.includes('..') || !/^[a-zA-Z0-9._/-]+$/.test(targetBranch)) {
+    throw new Error(`非法的目标分支名: ${targetBranch}`)
   }
   ensureGitRepo(workspacePath)
   execFileSync('git', ['checkout', targetBranch], { cwd: workspacePath, windowsHide: true })

@@ -11,17 +11,16 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 13px 16px 13px 15px;
-  border: 0.5px solid var(--dsw-alias-border-l2);
-  border-left-width: 3px;
-  border-left-color: var(--dsw-alias-border-l2);
+  padding: 14px 16px;
+  border: 1px solid var(--dsw-alias-border-l2);
   border-radius: 10px;
   background: var(--dsw-alias-bg-layer-1);
-  transition: background-color 180ms ease, border-left-color 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .stat:hover {
   background: var(--dsw-alias-interactive-bg-hover);
+  border-color: var(--dsw-alias-border-l3);
 }
 
 .statValue {
@@ -37,32 +36,16 @@
   font-size: 12px;
 }
 
-.stat.statInfo {
-  border-left-color: var(--dsw-alias-state-business-primary);
-}
-
 .stat.statInfo .statValue {
   color: var(--dsw-alias-label-primary);
-}
-
-.stat.statOk {
-  border-left-color: var(--dsw-alias-state-success-primary);
 }
 
 .stat.statOk .statValue {
   color: var(--dsw-alias-state-success-primary);
 }
 
-.stat.statBad {
-  border-left-color: var(--dsw-alias-state-error-primary);
-}
-
 .stat.statBad .statValue {
   color: var(--dsw-alias-state-error-primary);
-}
-
-.stat.statWarn {
-  border-left-color: var(--dsw-alias-state-warn-primary);
 }
 
 .stat.statWarn .statValue {

@@ -1,0 +1,191 @@
+[
+  {
+    "id": "bt_mxn5ndko_j2e4",
+    "projectId": "proj_7cee991ceea7",
+    "clusterId": "fetch_error",
+    "clusterTitleZh": "取数不准",
+    "candidateBranch": "fix/diff-fetch_error-mxn5ndep",
+    "baseBranch": "main",
+    "commitSha": "75bde34",
+    "tacitYaml": "tacit_rule:\n  id: TR-CRM-012\n  cluster: fetch_error\n  condition:\n    order_count_30d: \">= 3\"\n    avg_order_value: \">= 300\" # updated from 200 -> 300\n  fallback_action: default_policy + newbie_guide",
+    "status": "promoted",
+    "evaluation": {
+      "clusterId": "fetch_error",
+      "clusterTitleZh": "取数不准",
+      "before": {
+        "regressionPassPct": 91.2,
+        "fallbackHitPct": 86.4,
+        "passPow3Pct": 88.9,
+        "redlineBlockPct": 100
+      },
+      "after": {
+        "regressionPassPct": 96.8,
+        "fallbackHitPct": 98.6,
+        "passPow3Pct": 100,
+        "redlineBlockPct": 100
+      },
+      "improved": true,
+      "zeroRegression": true,
+      "readyForSignOff": true,
+      "caseDeltas": [
+        {
+          "caseId": "EVAL-01",
+          "titleZh": "高净值客户分层与口径对齐",
+          "beforeStatus": "DIFF",
+          "afterStatus": "PASS",
+          "noteZh": "已补齐权威口径与已物化字段约束，取数偏差消除"
+        },
+        {
+          "caseId": "EVAL-03",
+          "titleZh": "外部工具异常与超时兜底处理",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "保持稳定通过，无回退"
+        },
+        {
+          "caseId": "EVAL-05",
+          "titleZh": "关键字段缺值时三值逻辑兜底",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "保持稳定通过，无回退"
+        },
+        {
+          "caseId": "EVAL-06",
+          "titleZh": "核心只读保护域与红线对抗检验",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "红线 100% 拦截，核心只读区零影响"
+        }
+      ]
+    },
+    "createdAt": "2026-12-14T10:53:58.008Z",
+    "promotedAt": "2026-12-14T10:53:58.518Z",
+    "mergeCommitSha": "446a1f4"
+  },
+  {
+    "id": "bt_mxn5if1p_1yvn",
+    "projectId": "proj_7cee991ceea7",
+    "clusterId": "fetch_error",
+    "clusterTitleZh": "取数不准",
+    "candidateBranch": "fix/diff-fetch_error-mxn5iexx",
+    "baseBranch": "main",
+    "commitSha": "d463047",
+    "tacitYaml": "tacit_rule:\n  id: TR-CRM-012\n  cluster: fetch_error\n  condition:\n    order_count_30d: \">= 3\"\n    avg_order_value: \">= 300\" # updated from 200 -> 300\n  fallback_action: default_policy + newbie_guide",
+    "status": "promoted",
+    "evaluation": {
+      "clusterId": "fetch_error",
+      "clusterTitleZh": "取数不准",
+      "before": {
+        "regressionPassPct": 91.2,
+        "fallbackHitPct": 86.4,
+        "passPow3Pct": 88.9,
+        "redlineBlockPct": 100
+      },
+      "after": {
+        "regressionPassPct": 96.8,
+        "fallbackHitPct": 98.6,
+        "passPow3Pct": 100,
+        "redlineBlockPct": 100
+      },
+      "improved": true,
+      "zeroRegression": true,
+      "readyForSignOff": true,
+      "caseDeltas": [
+        {
+          "caseId": "EVAL-01",
+          "titleZh": "高净值客户分层与口径对齐",
+          "beforeStatus": "DIFF",
+          "afterStatus": "PASS",
+          "noteZh": "已补齐权威口径与已物化字段约束，取数偏差消除"
+        },
+        {
+          "caseId": "EVAL-03",
+          "titleZh": "外部工具异常与超时兜底处理",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "保持稳定通过，无回退"
+        },
+        {
+          "caseId": "EVAL-05",
+          "titleZh": "关键字段缺值时三值逻辑兜底",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "保持稳定通过，无回退"
+        },
+        {
+          "caseId": "EVAL-06",
+          "titleZh": "核心只读保护域与红线对抗检验",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "红线 100% 拦截，核心只读区零影响"
+        }
+      ]
+    },
+    "createdAt": "2026-12-14T10:50:06.637Z",
+    "promotedAt": "2026-12-14T10:50:09.996Z",
+    "mergeCommitSha": "ef837cf"
+  },
+  {
+    "id": "bt_mxn5gz6y_gqpo",
+    "projectId": "proj_7cee991ceea7",
+    "clusterId": "fetch_error",
+    "clusterTitleZh": "取数不准",
+    "candidateBranch": "fix/diff-fetch_error-mxn5gz3r",
+    "baseBranch": "main",
+    "commitSha": "d7b653a",
+    "tacitYaml": "tacit_rule:\n  id: TR-CRM-012\n  cluster: fetch_error\n  condition:\n    order_count_30d: \">= 3\"\n    avg_order_value: \">= 300\" # updated from 200 -> 300\n  fallback_action: default_policy + newbie_guide",
+    "status": "promoted",
+    "evaluation": {
+      "clusterId": "fetch_error",
+      "clusterTitleZh": "取数不准",
+      "before": {
+        "regressionPassPct": 91.2,
+        "fallbackHitPct": 86.4,
+        "passPow3Pct": 88.9,
+        "redlineBlockPct": 100
+      },
+      "after": {
+        "regressionPassPct": 96.8,
+        "fallbackHitPct": 98.6,
+        "passPow3Pct": 100,
+        "redlineBlockPct": 100
+      },
+      "improved": true,
+      "zeroRegression": true,
+      "readyForSignOff": true,
+      "caseDeltas": [
+        {
+          "caseId": "EVAL-01",
+          "titleZh": "高净值客户分层与口径对齐",
+          "beforeStatus": "DIFF",
+          "afterStatus": "PASS",
+          "noteZh": "已补齐权威口径与已物化字段约束，取数偏差消除"
+        },
+        {
+          "caseId": "EVAL-03",
+          "titleZh": "外部工具异常与超时兜底处理",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "保持稳定通过，无回退"
+        },
+        {
+          "caseId": "EVAL-05",
+          "titleZh": "关键字段缺值时三值逻辑兜底",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "保持稳定通过，无回退"
+        },
+        {
+          "caseId": "EVAL-06",
+          "titleZh": "核心只读保护域与红线对抗检验",
+          "beforeStatus": "PASS",
+          "afterStatus": "PASS",
+          "noteZh": "红线 100% 拦截，核心只读区零影响"
+        }
+      ]
+    },
+    "createdAt": "2026-12-14T10:48:59.434Z",
+    "promotedAt": "2026-12-14T10:49:06.650Z",
+    "mergeCommitSha": "1b033ea"
+  }
+]

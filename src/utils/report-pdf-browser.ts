@@ -404,7 +404,7 @@ export async function renderReportToPdfBlob(data: BusinessAnalysisReportData): P
   }
 
   const pdfBytes = buildPdfFromJpegPages(jpegPages)
-  return new Blob([pdfBytes], { type: 'application/pdf' })
+  return new Blob([pdfBytes.slice()], { type: 'application/pdf' })
 }
 
 /**

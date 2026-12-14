@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "id": "rel-1797248074779",
+      "releasedAt": "2026-12-14T11:34:34.779Z",
+      "environment": "staging",
+      "adapterTitle": "BOMP 6.5 行内平台",
+      "branch": "main",
+      "scopes": [
+        "ontology",
+        "skills",
+        "tools",
+        "agent"
+      ],
+      "actorRole": "fde_engineer",
+      "status": "DEPLOYED"
+    },
+    {
+      "id": "rel-1797245629984",
+      "releasedAt": "2026-12-14T10:53:49.984Z",
+      "environment": "staging",
+      "adapterTitle": "BOMP 6.5 行内平台",
+      "branch": "main",
+      "scopes": [
+        "ontology",
+        "skills",
+        "tools",
+        "agent"
+      ],
+      "actorRole": "fde_engineer",
+      "status": "DEPLOYED"
+    }
+  ]
+}

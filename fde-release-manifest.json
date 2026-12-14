@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "1.0",
+  "releaseLine": "fde-workbench-independent",
+  "version": "1.0.0",
+  "publishScope": "@fde-workbench",
+  "workspaceCompatScope": "@deepseek-ai/dsh-fde-workbench-*",
+  "dshCompatRange": ">=0.2.0 <1.0.0",
+  "overlayPatch": "fde-workbench.patch.yml",
+  "standaloneEntry": "server.ts",
+  "dataIsolationPolicy": {
+    "independentDataDirEnv": "FDE_DATA_DIR",
+    "forbidInsideDshHome": true
+  },
+  "packages": [
+    {
+      "id": "core",
+      "workspaceName": "@deepseek-ai/dsh-fde-workbench-core",
+      "releaseAlias": "@fde-workbench/core",
+      "path": "packages/fde-workbench/core",
+      "dshAgnostic": true
+    },
+    {
+      "id": "llm-intranet",
+      "workspaceName": "@deepseek-ai/dsh-fde-workbench-llm-intranet",
+      "releaseAlias": "@fde-workbench/llm-intranet",
+      "path": "packages/fde-workbench/llm-intranet",
+      "dshAgnostic": true
+    },
+    {
+      "id": "runner",
+      "workspaceName": "@deepseek-ai/dsh-fde-workbench-runner",
+      "releaseAlias": "@fde-workbench/runner",
+      "path": "packages/fde-workbench/runner",
+      "dshAgnostic": true
+    },
+    {
+      "id": "platform-adapters",
+      "workspaceName": "@deepseek-ai/dsh-fde-workbench-platform-adapters",
+      "releaseAlias": "@fde-workbench/platform-adapters",
+      "path": "packages/fde-workbench/platform-adapters",
+      "dshAgnostic": true
+    },
+    {
+      "id": "eval-bridge",
+      "workspaceName": "@deepseek-ai/dsh-fde-workbench-eval-bridge",
+      "releaseAlias": "@fde-workbench/eval-bridge",
+      "path": "packages/fde-workbench/eval-bridge",
+      "dshAgnostic": true
+    },
+    {
+      "id": "server",
+      "workspaceName": "@deepseek-ai/dsh-fde-workbench-server",
+      "releaseAlias": "@fde-workbench/server",
+      "path": "packages/fde-workbench/server",
+      "dshAgnostic": false,
+      "cordisHardInject": ["webServer"]
+    },
+    {
+      "id": "client",
+      "workspaceName": "@deepseek-ai/dsh-fde-workbench-client",
+      "releaseAlias": "@fde-workbench/client",
+      "path": "packages/fde-workbench/client",
+      "dshAgnostic": false,
+      "cordisHardInject": ["slots", "layout", "locale"]
+    }
+  ]
+}

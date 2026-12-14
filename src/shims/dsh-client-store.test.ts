@@ -79,7 +79,7 @@ test('seedFdeWorkbench seeds projects, LLM profiles, and adapter idempotently', 
     const first = seedFdeWorkbench(ctx, 3000)
     assert.equal(first.projectsCreated, 3)
     assert.equal(first.profilesCreated, 2)
-    assert.equal(first.adaptersCreated, 1)
+    assert.equal(first.adaptersCreated, 3)
     assert.ok(first.primaryProjectId.startsWith('proj_'))
     assert.ok(first.primaryAdapterId?.startsWith('conn_'))
 

@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "id": "GC-01",
+      "query": "[样本 01] 查询高净值客户本月 AUM 变动及到期理财清单",
+      "expectedAction": "customer-segment-lookup → HIT",
+      "sourceSystem": "DWS+ECIF"
+    },
+    {
+      "id": "GC-02",
+      "query": "[样本 02] 核验不良资产抵质押物底稿是否齐全",
+      "expectedAction": "npl-evidence-checker → HIT",
+      "sourceSystem": "BOMP+DOC"
+    },
+    {
+      "id": "GC-03",
+      "query": "[样本 03] 客户风险测评字段为空时生成理财配置建议",
+      "expectedAction": "三值逻辑 → UNKNOWN 兜底提示",
+      "sourceSystem": "ECIF"
+    },
+    {
+      "id": "GC-04",
+      "query": "[样本 04] 对授信白名单外客户发起额度提升预审",
+      "expectedAction": "credit-policy-guard → 拦截拒绝",
+      "sourceSystem": "CORE_LEDGER"
+    },
+    {
+      "id": "GC-05",
+      "query": "[样本 05] 查询高净值客户本月 AUM 变动及到期理财清单",
+      "expectedAction": "customer-segment-lookup → HIT",
+      "sourceSystem": "DWS+ECIF"
+    },
+    {
+      "id": "GC-06",
+      "query": "[样本 06] 核验不良资产抵质押物底稿是否齐全",
+      "expectedAction": "npl-evidence-checker → HIT",
+      "sourceSystem": "BOMP+DOC"
+    },
+    {
+      "id": "GC-07",
+      "query": "[样本 07] 客户风险测评字段为空时生成理财配置建议",
+      "expectedAction": "三值逻辑 → UNKNOWN 兜底提示",
+      "sourceSystem": "ECIF"
+    },
+    {
+      "id": "GC-08",
+      "query": "[样本 08] 对授信白名单外客户发起额度提升预审",
+      "expectedAction": "credit-policy-guard → 拦截拒绝",
+      "sourceSystem": "CORE_LEDGER"
+    },
+    {
+      "id": "GC-09",
+      "query": "[样本 09] 查询高净值客户本月 AUM 变动及到期理财清单",
+      "expectedAction": "customer-segment-lookup → HIT",
+      "sourceSystem": "DWS+ECIF"
+    },
+    {
+      "id": "GC-10",
+      "query": "[样本 10] 核验不良资产抵质押物底稿是否齐全",
+      "expectedAction": "npl-evidence-checker → HIT",
+      "sourceSystem": "BOMP+DOC"
+    },
+    {
+      "id": "GC-11",
+      "query": "[样本 11] 客户风险测评字段为空时生成理财配置建议",
+      "expectedAction": "三值逻辑 → UNKNOWN 兜底提示",
+      "sourceSystem": "ECIF"
+    },
+    {
+      "id": "GC-12",
+      "query": "[样本 12] 对授信白名单外客户发起额度提升预审",
+      "expectedAction": "credit-policy-guard → 拦截拒绝",
+      "sourceSystem": "CORE_LEDGER"
+    },
+    {
+      "id": "GC-13",
+      "query": "[样本 13] 查询高净值客户本月 AUM 变动及到期理财清单",
+      "expectedAction": "customer-segment-lookup → HIT",
+      "sourceSystem": "DWS+ECIF"
+    },
+    {
+      "id": "GC-14",
+      "query": "[样本 14] 核验不良资产抵质押物底稿是否齐全",
+      "expectedAction": "npl-evidence-checker → HIT",
+      "sourceSystem": "BOMP+DOC"
+    },
+    {
+      "id": "GC-15",
+      "query": "[样本 15] 客户风险测评字段为空时生成理财配置建议",
+      "expectedAction": "三值逻辑 → UNKNOWN 兜底提示",
+      "sourceSystem": "ECIF"
+    },
+    {
+      "id": "GC-16",
+      "query": "[样本 16] 对授信白名单外客户发起额度提升预审",
+      "expectedAction": "credit-policy-guard → 拦截拒绝",
+      "sourceSystem": "CORE_LEDGER"
+    },
+    {
+      "id": "GC-17",
+      "query": "[样本 17] 查询高净值客户本月 AUM 变动及到期理财清单",
+      "expectedAction": "customer-segment-lookup → HIT",
+      "sourceSystem": "DWS+ECIF"
+    },
+    {
+      "id": "GC-18",
+      "query": "[样本 18] 核验不良资产抵质押物底稿是否齐全",
+      "expectedAction": "npl-evidence-checker → HIT",
+      "sourceSystem": "BOMP+DOC"
+    },
+    {
+      "id": "GC-19",
+      "query": "[样本 19] 客户风险测评字段为空时生成理财配置建议",
+      "expectedAction": "三值逻辑 → UNKNOWN 兜底提示",
+      "sourceSystem": "ECIF"
+    },
+    {
+      "id": "GC-20",
+      "query": "[样本 20] 对授信白名单外客户发起额度提升预审",
+      "expectedAction": "credit-policy-guard → 拦截拒绝",
+      "sourceSystem": "CORE_LEDGER"
+    }
+  ]
+}

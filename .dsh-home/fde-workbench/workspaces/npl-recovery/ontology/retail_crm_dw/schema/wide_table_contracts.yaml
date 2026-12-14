@@ -1,0 +1,17 @@
+domainId: retail_crm_dw
+complianceDomain: account
+wideTables:
+  - tableName: dws_retail_cust_aum_daily
+    layer: DWS
+    primaryKey: [ecif_cust_id, dt]
+    partitionKey: dt
+    freshnessSla: "T+1 07:30"
+    piiColumns: [id_no_hash, mobile_masked]
+    columns: [ecif_cust_id, cust_tier, aum_total, aum_net_excl_pledge, deposit_bal, wealth_bal, rm_emp_id, dt]
+  - tableName: dws_retail_touchpoint_30d
+    layer: DWS
+    primaryKey: [ecif_cust_id, channel_code, dt]
+    partitionKey: dt
+    freshnessSla: "T+1 08:00"
+    piiColumns: [mobile_masked]
+    columns: [ecif_cust_id, channel_code, contact_consent_flag, last_contact_dt, txn_cnt_30d, churn_risk_score, dt]

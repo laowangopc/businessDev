@@ -49,7 +49,7 @@ export function filterUtf8TextFiles(rootDir: string): { included: string[]; skip
 export class Bomp65Adapter extends BasePlatformAdapter {
   readonly type = 'bomp65'
   private readonly baseUrl: string
-  private readonly adminJwt: string
+  private adminJwt: string
   private readonly openApiToken: string
   private readonly workspacePath: string | undefined
   private readonly fetchImpl: typeof fetch
@@ -79,6 +79,52 @@ export class Bomp65Adapter extends BasePlatformAdapter {
       ...(this.adminJwt ? { authorization: `Bearer ${this.adminJwt}` } : {}),
       ...(extra ?? {}),
     }
+  }
+
+  async loginAdmin(username: string, password: string): Promise<{ ok: boolean; hasToken: boolean }> {
+    const res = await this.fetchImpl(`${this.baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    })
+    const json = (await res.json().catch(() => ({}))) as { token?: string; access_token?: string }
+    const token = json.token ?? json.access_token ?? ''
+    if (res.ok && token) {
+      this.adminJwt = token
+    }
+    return { ok: res.ok && Boolean(token), hasToken: Boolean(this.adminJwt) }
+  }
+
+  async listSkillsMeta(): Promise<{ ok: boolean; skills: unknown[] }> {
+    const res = await this.fetchImpl(`${this.baseUrl}/api/skills`, {
+      method: 'GET',
+      headers: this.adminHeaders(),
+    })
+    const json = (await res.json().catch(() => ({}))) as { skills?: unknown[]; items?: unknown[] }
+    const skills = Array.isArray(json)
+      ? json
+      : Array.isArray(json.skills)
+        ? json.skills
+        : Array.isArray(json.items)
+          ? json.items
+          : []
+    return { ok: res.ok, skills }
+  }
+
+  async listAgents(): Promise<{ ok: boolean; agents: unknown[] }> {
+    const res = await this.fetchImpl(`${this.baseUrl}/api/experts`, {
+      method: 'GET',
+      headers: this.adminHeaders(),
+    })
+    const json = (await res.json().catch(() => ({}))) as { experts?: unknown[]; items?: unknown[] }
+    const agents = Array.isArray(json)
+      ? json
+      : Array.isArray(json.experts)
+        ? json.experts
+        : Array.isArray(json.items)
+          ? json.items
+          : []
+    return { ok: res.ok, agents }
   }
 
   async testConnection(): Promise<{ ok: boolean; latencyMs: number; message: string }> {
@@ -147,11 +193,19 @@ export class Bomp65Adapter extends BasePlatformAdapter {
   async syncSkill(
     skillSlug: string,
     textZipPath: string,
-    meta: { label: string; category: string; version: string; ontoDeps: string[] },
-  ): Promise<{ ok: boolean }> {
+    meta: { label: string; category: string; version: string; ontoDeps: string[]; skillDir?: string },
+  ): Promise<{ ok: boolean; includedCount?: number; skippedBinary?: string[] }> {
+    let filtered: { included: string[]; skippedBinary: string[] } | null = null
+    if (meta.skillDir && existsSync(meta.skillDir)) {
+      filtered = filterUtf8TextFiles(meta.skillDir)
+    }
+
     const form = new FormData()
     form.set('slug', skillSlug)
-    if (existsSync(textZipPath)) {
+    if (filtered) {
+      form.set('manifest', JSON.stringify({ included: filtered.included, skippedBinary: filtered.skippedBinary }))
+    }
+    if (textZipPath && existsSync(textZipPath)) {
       const bytes = readFileSync(textZipPath)
       form.set('file', new Blob([bytes]), `${skillSlug}.zip`)
     }
@@ -160,7 +214,12 @@ export class Bomp65Adapter extends BasePlatformAdapter {
       headers: this.adminHeaders(),
       body: form,
     })
-    if (!importRes.ok) return { ok: false }
+    if (!importRes.ok) {
+      return {
+        ok: false,
+        ...(filtered ? { includedCount: filtered.included.length, skippedBinary: filtered.skippedBinary } : {}),
+      }
+    }
 
     const metaRes = await this.fetchImpl(
       `${this.baseUrl}/api/skills/${encodeURIComponent(skillSlug)}/meta`,
@@ -176,7 +235,10 @@ export class Bomp65Adapter extends BasePlatformAdapter {
         }),
       },
     )
-    return { ok: metaRes.ok }
+    return {
+      ok: metaRes.ok,
+      ...(filtered ? { includedCount: filtered.included.length, skippedBinary: filtered.skippedBinary } : {}),
+    }
   }
 
   async registerTool(tool: {

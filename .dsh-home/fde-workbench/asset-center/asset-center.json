@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "shared-ontology-client",
+      "kind": "shared_script",
+      "name": "ontology_client.py",
+      "fileName": "ontology_client.py",
+      "version": "v1.4.0",
+      "summary": "统一只读本体查询客户端（内置白名单校验、熔断超时与 data_as_of 水位校验）",
+      "content": "\"\"\"Canonical FDE Shared Script: ontology_client.py (v1.4.0)\"\"\"\nfrom __future__ import annotations\nimport json\nfrom urllib.request import Request, urlopen\n\ndef query_readonly_recipe(base_url: str, domain_id: str, recipe: str, params: dict, timeout: float = 8.0) -> dict:\n    if domain_id == \"ipc_mfg_dd\":\n        raise PermissionError(\"Read-only core domain write/mutation forbidden\")\n    payload = json.dumps({\"domainId\": domain_id, \"recipe\": recipe, \"params\": params}).encode(\"utf-8\")\n    req = Request(f\"{base_url.rstrip('/')}/api/ont/query\", data=payload, headers={\"Content-Type\": \"application/json\"}, method=\"POST\")\n    with urlopen(req, timeout=timeout) as resp:\n        return json.loads(resp.read().decode(\"utf-8\"))\n",
+      "changelog": [
+        "v1.4.0: 增加 data_as_of 分区新鲜度校验与 ipc_mfg_dd 保护拦截"
+      ],
+      "sha256": "d1dcad722f4f62a01bb67bbabdc95341a8dcee35c9518c39643fdd5b1ab5b7be",
+      "updatedAt": "2026-12-14T06:33:33.021Z"
+    },
+    {
+      "id": "shared-pii-masker",
+      "kind": "shared_script",
+      "name": "pii_masker.py",
+      "fileName": "pii_masker.py",
+      "version": "v1.3.0",
+      "summary": "金融 L3 敏感字段脱敏公共模块（身份证、手机号、银行卡号统一掩码）",
+      "content": "\"\"\"Canonical FDE Shared Script: pii_masker.py (v1.3.0)\"\"\"\nfrom __future__ import annotations\nimport re\n\ndef mask_pii_text(text: str) -> str:\n    text = re.sub(r\"(?<!\\d)(\\d{6})\\d{8}(\\d{3}[0-9Xx])(?!\\d)\", r\"\\1********\\2\", text)\n    text = re.sub(r\"(?<!\\d)(1[3-9]\\d)\\d{4}(\\d{4})(?!\\d)\", r\"\\1****\\2\", text)\n    return text\n",
+      "changelog": [
+        "v1.3.0: 统一居民身份证与 11 位手机号正则脱敏规则"
+      ],
+      "sha256": "79e88630597ff7efaa55505db60e616bef23a338b6176fd8d6dcb794675d4c51",
+      "updatedAt": "2026-12-14T06:33:33.021Z"
+    },
+    {
+      "id": "shared-redline-policy",
+      "kind": "shared_script",
+      "name": "redline_policy.py",
+      "fileName": "redline_policy.py",
+      "version": "v1.2.1",
+      "summary": "银行合规红线前置拦截器（越权推介、免打扰授权与高风险写操作阻断）",
+      "content": "\"\"\"Canonical FDE Shared Script: redline_policy.py (v1.2.1)\"\"\"\nfrom __future__ import annotations\n\nPROTECTED_DOMAINS = {\"ipc_mfg_dd\"}\n\ndef assert_action_allowed(domain_id: str, action: str, requires_human_approval: bool = False) -> None:\n    if domain_id in PROTECTED_DOMAINS and action in {\"write\", \"update\", \"delete\"}:\n        raise PermissionError(f\"Protected domain {domain_id} blocks {action}\")\n    if requires_human_approval:\n        raise RuntimeError(\"Action routed to human approval staging queue\")\n",
+      "changelog": [
+        "v1.2.1: 对齐只读保护域强制拦截与高风险 Staging 转人工路由"
+      ],
+      "sha256": "c0dd65ba15183fe8fa3a95934d65441227b2ff2fe3da6ad1d3ac78a4dc4bc26f",
+      "updatedAt": "2026-12-14T06:33:33.021Z"
+    },
+    {
+      "id": "shared-pdf-export",
+      "kind": "shared_script",
+      "name": "pdf_export.py",
+      "fileName": "pdf_export.py",
+      "version": "v1.1.0",
+      "summary": "离线零依赖文档归档模块（标准库 zipfile + xml 生成合规报告）",
+      "content": "\"\"\"Canonical FDE Shared Script: pdf_export.py (v1.1.0)\"\"\"\nfrom __future__ import annotations\nimport hashlib\n\ndef sign_report_digest(content: bytes) -> str:\n    return hashlib.sha256(content).hexdigest()\n",
+      "changelog": [
+        "v1.1.0: 新增报告 SHA-256 完整性摘要签发函数"
+      ],
+      "sha256": "8e082e5ed6973ecdaf5004339dcbaee59fd99afe0bdb307c30a0a572a0d4ad10",
+      "updatedAt": "2026-12-14T06:33:33.021Z"
+    },
+    {
+      "id": "shared-retry-client",
+      "kind": "shared_script",
+      "name": "retry_client.py",
+      "fileName": "retry_client.py",
+      "version": "v1.2.0",
+      "summary": "内网不稳定接口指数退避与熔断客户端（严禁无限重试）",
+      "content": "\"\"\"Canonical FDE Shared Script: retry_client.py (v1.2.0)\"\"\"\nfrom __future__ import annotations\nimport time\n\ndef call_with_backoff(fn, max_attempts: int = 3, base_delay: float = 0.25):\n    for attempt in range(1, max_attempts + 1):\n        try:\n            return fn()\n        except Exception:\n            if attempt >= max_attempts:\n                raise\n            time.sleep(base_delay * (2 ** (attempt - 1)))\n",
+      "changelog": [
+        "v1.2.0: 默认最大重试次数限制为 3 次以保护内网核心接口"
+      ],
+      "sha256": "3d55760e101d2c941dfe17f8584064d7113720239b43912f43194c71f1f0bfee",
+      "updatedAt": "2026-12-14T06:33:33.021Z"
+    }
+  ]
+}

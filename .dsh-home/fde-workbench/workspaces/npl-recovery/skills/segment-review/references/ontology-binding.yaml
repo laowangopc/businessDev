@@ -1,0 +1,14 @@
+skill: segment-review
+domainId: retail_crm_dw
+complianceDomain: account
+templateSource: bank-assets/retail_crm/segment-review
+sharedScripts: [ontology_client.py, pii_masker.py]
+securityProfile:
+  dataClassification: L3
+  identityIsolation: gateway-context-only
+  piiMasking: [idNo, mobile, accountNo]
+  requireDataAsOf: true
+slaBudget:
+  maxToolCalls: 6
+  timeoutMs: 25000
+  degradeStrategy: "超时或不可用立即熔断并提示转人工核实"
