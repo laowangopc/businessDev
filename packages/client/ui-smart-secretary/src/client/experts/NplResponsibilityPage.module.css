@@ -1,0 +1,591 @@
+/* Case pool of the accountability-determination employee: statistics, filters, table, form. */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin: 22px 0 16px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 13px 16px 13px 15px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-left-width: 3px;
+  border-left-color: var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-1);
+  transition: background-color 180ms ease, border-left-color 180ms ease;
+}
+
+.stat:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.statValue {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.statLabel {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.stat.statInfo {
+  border-left-color: var(--dsw-alias-state-business-primary);
+}
+
+.stat.statInfo .statValue {
+  color: var(--dsw-alias-label-primary);
+}
+
+.stat.statOk {
+  border-left-color: var(--dsw-alias-state-success-primary);
+}
+
+.stat.statOk .statValue {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.stat.statBad {
+  border-left-color: var(--dsw-alias-state-error-primary);
+}
+
+.stat.statBad .statValue {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.stat.statWarn {
+  border-left-color: var(--dsw-alias-state-warn-primary);
+}
+
+.stat.statWarn .statValue {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+.card {
+  padding: 18px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-1);
+}
+
+.card + .card {
+  margin-top: 16px;
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cardUnit {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin: -18px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-base);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.fieldLabel {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.filterActions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+/* The filter bar's confirming action: `primary` paints the near-black page CTA
+ * fill, which reads too heavy inside a card, so this bar wears the business
+ * accent instead. The element qualifier is what outranks the primitive's own
+ * variant and hover rules. */
+button.queryBtn {
+  background: var(--dsw-alias-state-business-primary);
+  color: var(--dsw-alias-label-primary-foreground);
+}
+
+button.queryBtn:hover:not(:disabled),
+button.queryBtn:active:not(:disabled) {
+  background: color-mix(in srgb, var(--dsw-alias-state-business-primary) 86%, #000);
+}
+
+button.queryBtn:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 2px;
+}
+
+.select {
+  height: 32px;
+  padding: 0 10px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.select:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.select:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 1px;
+}
+
+.tableScroll {
+  max-height: 62vh;
+  overflow: auto;
+  border-radius: 8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--dsw-alias-label-tertiary);
+  font-weight: 500;
+  background: var(--dsw-alias-bg-multi-select);
+}
+
+/* The unit rides beside the column title instead of inside it: the parenthesised
+ * form made this the widest header and pushed the actions column out of view. */
+.thUnit {
+  margin-left: 4px;
+  color: var(--dsw-alias-label-caption);
+  font-weight: 400;
+}
+
+.table tbody tr {
+  transition: background-color 150ms ease;
+}
+
+.table tbody tr:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+}
+
+.table tbody tr + tr td {
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.cellCode {
+  color: var(--dsw-alias-label-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.cellCustomer {
+  font-weight: 500;
+}
+
+.cellNum {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowActions {
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.rowActions > button {
+  flex: none;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.badgeDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.toneOk {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.toneBad {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.toneWarn {
+  color: var(--dsw-alias-state-warn-primary);
+}
+
+/* Undetermined rows carry a neutral dot: nothing is concluded yet. */
+.toneInfo {
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.badge.toneOk {
+  background: var(--dsw-alias-state-business-tertiary);
+}
+
+.badge.toneBad {
+  background: var(--dsw-alias-interactive-bg-hover-danger);
+}
+
+.badge.toneWarn {
+  background: var(--dsw-alias-state-warn-tertiary);
+}
+
+.badge.toneInfo {
+  background: var(--dsw-alias-state-business-tertiary);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 36px 0;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+
+.emptyMark {
+  color: var(--dsw-alias-label-caption);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.pagerInfo {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagerControls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagerSize {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+}
+
+.pagerSizeLabel {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+}
+
+.pagerSize .select {
+  height: 28px;
+  padding: 0 6px;
+}
+
+.pagerBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+
+.pagerBtn:hover:not(:disabled) {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
+
+.pagerBtn:focus-visible {
+  outline: 2px solid var(--dsw-alias-state-business-primary);
+  outline-offset: 1px;
+}
+
+.pagerBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagerActive {
+  border-color: var(--dsw-alias-state-business-primary);
+  background: var(--dsw-alias-state-business-tertiary);
+  color: var(--dsw-alias-label-primary);
+  font-weight: 600;
+}
+
+.execDialog {
+  width: min(420px, 100%);
+}
+
+.exec {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 26px 24px 0;
+}
+
+.execHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.execCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.execTitle {
+  margin: 0;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-primary);
+}
+
+.execText {
+  margin: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.execActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.robot {
+  flex: none;
+  color: var(--dsw-alias-state-business-primary);
+  animation: robotFloat 2.8s ease-in-out infinite;
+}
+
+.robotDone {
+  color: var(--dsw-alias-state-success-primary);
+  animation: robotPop 480ms ease-out;
+}
+
+.robotAntenna {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robotPulse 1.4s ease-in-out infinite;
+}
+
+.robotEye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: robotBlink 3.6s ease-in-out infinite;
+}
+
+.robotDone .robotEye,
+.robotDone .robotAntenna {
+  animation: none;
+}
+
+@keyframes robotFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes robotPop {
+  from {
+    transform: scale(0.86);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes robotPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes robotBlink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.12);
+  }
+}
+
+.execSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.execStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--dsw-alias-label-tertiary);
+  transition: color 180ms ease;
+}
+
+.execStepMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.execStepActive {
+  color: var(--dsw-alias-label-primary);
+}
+
+.execStepActive .execStepMark {
+  border-color: var(--dsw-alias-state-business-primary);
+  color: var(--dsw-alias-state-business-primary);
+}
+
+.execStepDone {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.execStepDone .execStepMark {
+  border-color: transparent;
+  background: var(--dsw-alias-state-business-tertiary);
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.execVerdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+
+.execCase {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stat,
+  .select,
+  .table tbody tr,
+  .pagerBtn,
+  .execStep {
+    transition: none;
+  }
+
+  .robot,
+  .robotDone {
+    animation: none;
+  }
+
+  .robotAntenna {
+    animation: none;
+  }
+
+  .robotEye {
+    animation-duration: 7s;
+  }
+}

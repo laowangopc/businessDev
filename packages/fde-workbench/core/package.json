@@ -1,0 +1,23 @@
+{
+  "name": "@deepseek-ai/dsh-fde-workbench-core",
+  "description": "FDE Workbench core: domain schemas, SQLite store, encrypted credentials, workspace scaffolding, and Git branch control",
+  "version": "0.2.3-alpha.4",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "bundle": "tsdown"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "zod": "^4.6.6"
+  }
+}

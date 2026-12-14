@@ -1,0 +1,53 @@
+/* Digital-employee tag in the composer tool row, after the mode chips. It
+   reports the employee the Session runs under; it is not a picker, so it
+   carries no chevron and no hover affordance of its own — only the remove
+   action is interactive. It matches the row's chip height so inserting and
+   removing it never re-measures the composer card. */
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 220px;
+  height: 26px;
+  padding: 0 4px 0 8px;
+  border-radius: 13px;
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.icon {
+  flex: none;
+  color: var(--dsw-alias-label-caption);
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--dsw-alias-label-caption);
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: var(--dsw-alias-interactive-bg-hover);
+  color: var(--dsw-alias-label-primary);
+}
